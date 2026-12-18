@@ -11,12 +11,13 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, trim_whitespace=False)
-
     class Meta:
         model = User
         fields = ["email", "password", "first_name", "last_name", "company_name", "role"]
-        extra_kwargs = {"email": {"validators": []}}
+        extra_kwargs = {
+            "email": {"validators": []},
+            "password": {"write_only": True, "trim_whitespace": False},
+        }
 
     def validate_email(self, value):
         email = value.lower()
