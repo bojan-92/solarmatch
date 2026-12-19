@@ -1,8 +1,15 @@
 from django.urls import path
 
-from .views import ProjectDetailView, ProjectListCreateView
+from .views import (
+    InstallerQuoteListView,
+    ProjectDetailView,
+    ProjectListCreateView,
+    ProjectQuotesView,
+)
 
 urlpatterns = [
     path("projects", ProjectListCreateView.as_view()),
     path("projects/<int:pk>", ProjectDetailView.as_view()),
+    path("projects/<int:pk>/quotes", ProjectQuotesView.as_view()),
+    path("quotes", InstallerQuoteListView.as_view()),
 ]

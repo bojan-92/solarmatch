@@ -6,16 +6,26 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import Role
-from accounts.permissions import IsHomeowner
+from accounts.permissions import IsHomeowner, IsInstaller
 
-from .models import Project, ProjectStatus, QuoteStatus
+from . import services
+from .models import Project, ProjectStatus, Quote, QuoteStatus
+from .pagination import StandardPagination
 from .serializers import (
+    HomeownerQuoteSerializer,
     InstallerProjectSerializer,
+    InstallerQuoteSerializer,
     ProjectSerializer,
+    QuoteWriteSerializer,
     InstallerProjectWithAddressSerializer,
 )
 from .us_states import USState
-from .pagination import StandardPagination
+
+QUOTE_SORT_KEYS = {
+    "total_price": lambda quote: (quote.total_price, quote.id),
+    "price_per_watt": lambda quote: (quote.price_per_watt, quote.id),
+    "warranty": lambda quote: (-quote.warranty_years, quote.id),
+}
 
 
 class ProjectListCreateView(APIView):
@@ -67,3 +77,42 @@ class ProjectDetailView(APIView):
             InstallerProjectWithAddressSerializer if has_won else InstallerProjectSerializer
         )
         return Response(serializer_class(project).data)
+
+
+class ProjectQuotesView(APIView):
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsInstaller()]
+        return [IsHomeowner()]
+
+    def get(self, request, pk):
+        project = get_object_or_404(Project, pk=pk, homeowner=request.user)
+        sort = request.query_params.get("sort", "total_price")
+        if sort not in QUOTE_SORT_KEYS:
+            raise ValidationError({"sort": f"Choose one of: {', '.join(QUOTE_SORT_KEYS)}."})
+
+        quotes = project.quotes.exclude(status=QuoteStatus.WITHDRAWN).select_related("installer")
+        ordered = sorted(quotes, key=QUOTE_SORT_KEYS[sort])
+        return Response(HomeownerQuoteSerializer(ordered, many=True).data)
+
+    def post(self, request, pk):
+        serializer = QuoteWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        quote = services.submit_quote(
+            pk, request.user, serializer.validated_data
+        )
+        return Response(InstallerQuoteSerializer(quote).data, status=status.HTTP_201_CREATED)
+
+
+class InstallerQuoteListView(APIView):
+    permission_classes = [IsInstaller]
+
+    def get(self, request):
+        quotes = (
+            Quote.objects.filter(installer=request.user)
+            .select_related("project")
+            .order_by("-created_at", "-id")
+        )
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(quotes, request, view=self)
+        return paginator.get_paginated_response(InstallerQuoteSerializer(page, many=True).data)
