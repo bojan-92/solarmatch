@@ -64,3 +64,11 @@ class InstallerQuoteSerializer(serializers.ModelSerializer):
         if quote.status == QuoteStatus.ACCEPTED:
             return InstallerProjectWithAddressSerializer(quote.project).data
         return InstallerProjectSerializer(quote.project).data
+
+
+class QuoteUpdateSerializer(QuoteWriteSerializer):
+    """edit operation must say which version of the quote it was based on"""
+    version = serializers.IntegerField(min_value=1)
+
+    class Meta(QuoteWriteSerializer.Meta):
+        fields = [*QUOTE_FIELDS, "version"]

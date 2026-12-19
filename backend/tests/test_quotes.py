@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 
 from accounts.models import Role
-from marketplace.models import ProjectStatus, Quote
+from marketplace.models import ProjectStatus, Quote, QuoteStatus
 
 NEW_QUOTE = {
     "system_size_kw": "7.50",
@@ -35,7 +35,7 @@ def test_installer_submits_quote_with_price_per_watt_from_backend(project, insta
     ],
 )
 def test_nonsense_quote_values_are_refused_with_clear_error(
-    project, installer, login_as, field, value
+        project, installer, login_as, field, value
 ):
     response = login_as(installer).post(
         f"/api/projects/{project.id}/quotes", {**NEW_QUOTE, field: value}, format="json"
@@ -67,7 +67,7 @@ def test_closed_project_takes_no_new_quotes(project, installer, login_as):
     ],
 )
 def test_homeowner_compares_quotes_sorted(
-    project, installer, make_quote, login_as, sort, expected
+        project, installer, make_quote, login_as, sort, expected
 ):
     quotes = {
         "a": make_quote(project, installer, total_price=Decimal("21000.00"),
@@ -86,7 +86,7 @@ def test_homeowner_compares_quotes_sorted(
 
 
 def test_quotes_are_visible_only_to_their_owners(
-    project, installer, make_user, make_quote, login_as
+        project, installer, make_user, make_quote, login_as
 ):
     make_quote(project, installer)
     other_installer = make_user("lee@brightsun.com", Role.INSTALLER, company_name="Bright Sun")
@@ -94,3 +94,87 @@ def test_quotes_are_visible_only_to_their_owners(
 
     assert login_as(other_installer).get("/api/quotes").data["results"] == []
     assert login_as(other_homeowner).get(f"/api/projects/{project.id}/quotes").status_code == 404
+
+
+def test_installer_edits_pending_quote_and_version_goes_up(
+        project, installer, make_quote, login_as
+):
+    quote = make_quote(project, installer)
+
+    response = login_as(installer).put(
+        f"/api/quotes/{quote.id}",
+        {**NEW_QUOTE, "total_price": "19000.00", "version": 1},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["version"] == 2
+    assert response.data["price_per_watt"] == "2.53"
+    quote.refresh_from_db()
+    assert quote.total_price == Decimal("19000.00")
+
+
+def test_edit_based_on_stale_version_is_refused(project, installer, make_quote, login_as):
+    quote = make_quote(project, installer, version=2)
+
+    response = login_as(installer).put(
+        f"/api/quotes/{quote.id}",
+        {**NEW_QUOTE, "total_price": "19000.00", "version": 1},
+        format="json",
+    )
+
+    assert response.status_code == 409
+    quote.refresh_from_db()
+    assert quote.total_price == Decimal("21000.00")
+    assert quote.version == 2
+
+
+@pytest.mark.parametrize(
+    "status", [QuoteStatus.ACCEPTED, QuoteStatus.DECLINED, QuoteStatus.WITHDRAWN]
+)
+def test_only_pending_quotes_can_be_edited_or_withdrawn(
+        project, installer, make_quote, login_as, status
+):
+    quote = make_quote(project, installer, status=status)
+    client = login_as(installer)
+
+    edit = client.put(f"/api/quotes/{quote.id}", {**NEW_QUOTE, "version": 1}, format="json")
+    withdraw = client.post(f"/api/quotes/{quote.id}/withdraw")
+
+    assert edit.status_code == 409
+    assert withdraw.status_code == 409
+    quote.refresh_from_db()
+    assert quote.status == status
+
+
+def test_installer_cannot_change_another_installers_quote(
+        project, installer, make_user, make_quote, login_as
+):
+    quote = make_quote(project, installer)
+    rival = login_as(make_user("lee@brightsun.com", Role.INSTALLER, company_name="Bright Sun"))
+
+    edit = rival.put(
+        f"/api/quotes/{quote.id}",
+        {**NEW_QUOTE, "total_price": "1.00", "version": 1},
+        format="json",
+    )
+    withdraw = rival.post(f"/api/quotes/{quote.id}/withdraw")
+
+    assert edit.status_code == 404
+    assert withdraw.status_code == 404
+    quote.refresh_from_db()
+    assert quote.status == QuoteStatus.PENDING
+    assert quote.total_price == Decimal("21000.00")
+
+
+def test_withdrawn_quote_disappears_from_homeowner_comparison(
+        project, installer, make_quote, login_as
+):
+    kept = make_quote(project, installer)
+    withdrawn = make_quote(project, installer)
+
+    response = login_as(installer).post(f"/api/quotes/{withdrawn.id}/withdraw")
+
+    assert response.data["status"] == "withdrawn"
+    comparison = login_as(project.homeowner).get(f"/api/projects/{project.id}/quotes").data
+    assert [q["id"] for q in comparison] == [kept.id]

@@ -17,7 +17,7 @@ from .serializers import (
     InstallerQuoteSerializer,
     ProjectSerializer,
     QuoteWriteSerializer,
-    InstallerProjectWithAddressSerializer,
+    InstallerProjectWithAddressSerializer, QuoteUpdateSerializer,
 )
 from .us_states import USState
 
@@ -99,7 +99,7 @@ class ProjectQuotesView(APIView):
         serializer = QuoteWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         quote = services.submit_quote(
-            pk, request.user, serializer.validated_data
+            project_id=pk, installer=request.user, data=serializer.validated_data
         )
         return Response(InstallerQuoteSerializer(quote).data, status=status.HTTP_201_CREATED)
 
@@ -116,3 +116,34 @@ class InstallerQuoteListView(APIView):
         paginator = StandardPagination()
         page = paginator.paginate_queryset(quotes, request, view=self)
         return paginator.get_paginated_response(InstallerQuoteSerializer(page, many=True).data)
+
+
+class InstallerQuoteDetailView(APIView):
+    permission_classes = [IsInstaller]
+
+    def get(self, request, pk):
+        quote = get_object_or_404(
+            Quote.objects.select_related("project"), pk=pk, installer=request.user
+        )
+        return Response(InstallerQuoteSerializer(quote).data)
+
+    def put(self, request, pk):
+        serializer = QuoteUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        changes = dict(serializer.validated_data)
+        expected_version = changes.pop("version")
+        quote = services.update_quote(
+            quote_id=pk,
+            installer=request.user,
+            expected_version=expected_version,
+            changes=changes,
+        )
+        return Response(InstallerQuoteSerializer(quote).data)
+
+
+class WithdrawQuoteView(APIView):
+    permission_classes = [IsInstaller]
+
+    def post(self, request, pk):
+        quote = services.withdraw_quote(quote_id=pk, installer=request.user)
+        return Response(InstallerQuoteSerializer(quote).data)
