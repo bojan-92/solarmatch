@@ -7,7 +7,7 @@ class Role(models.TextChoices):
     INSTALLER = "installer"
 
 
-class UserManager(BaseUserManager):
+class UserManager(BaseUserManager["User"]):
     def create_user(self, email, password, **fields):
         user = self.model(email=email.lower(), **fields)
         user.set_password(password)
@@ -40,3 +40,6 @@ class User(AbstractBaseUser):
                 name="user_company_name_matches_role",
             ),
         ]
+
+    def __str__(self):
+        return self.email

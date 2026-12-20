@@ -11,9 +11,14 @@ from marketplace.models import Project, Quote, RoofType
 def make_user(db):
     def _make_user(email, role, company_name=""):
         return User.objects.create_user(
-            email, "SunnyRoof42!", role=role,
-            first_name="Test", last_name="User", company_name=company_name,
+            email,
+            "SunnyRoof42!",
+            role=role,
+            first_name="Test",
+            last_name="User",
+            company_name=company_name,
         )
+
     return _make_user
 
 
@@ -38,6 +43,7 @@ def make_project(homeowner):
             "roof_type": RoofType.ASPHALT_SHINGLE,
         }
         return Project.objects.create(homeowner=owner or homeowner, **{**values, **overrides})
+
     return _make_project
 
 
@@ -57,9 +63,8 @@ def make_quote():
             "warranty_years": 25,
             "annual_production_kwh": 10500,
         }
-        return Quote.objects.create(
-            project=project, installer=installer, **{**values, **overrides}
-        )
+        return Quote.objects.create(project=project, installer=installer, **{**values, **overrides})
+
     return _make_quote
 
 
@@ -69,4 +74,5 @@ def login_as():
         client = APIClient()
         client.force_login(user)
         return client
+
     return _login_as

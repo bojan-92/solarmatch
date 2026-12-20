@@ -42,7 +42,7 @@ def run_at_the_same_time(*actions):
 
 @pytest.mark.django_db(transaction=True)
 def test_two_simultaneous_accepts_produce_exactly_one_winner(
-        project, installer, make_user, make_quote, login_as
+    project, installer, make_user, make_quote, login_as
 ):
     rival = make_user("mark.bee@brightsun.com", Role.INSTALLER, company_name="Bright Sun")
     first = make_quote(project, installer)
@@ -64,7 +64,7 @@ def test_two_simultaneous_accepts_produce_exactly_one_winner(
 
 @pytest.mark.django_db(transaction=True)
 def test_quote_submitted_during_acceptance_is_never_left_pending(
-        project, installer, make_user, make_quote, login_as
+    project, installer, make_user, make_quote, login_as
 ):
     rival = make_user("mark.bee@brightsun.com", Role.INSTALLER, company_name="Bright Sun")
     chosen = make_quote(project, installer)

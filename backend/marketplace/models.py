@@ -68,6 +68,9 @@ class Project(models.Model):
             ),
         ]
 
+    def __str__(self):
+        return f"Project {self.pk} ({self.zip_code}, {self.state})"
+
 
 class Quote(models.Model):
     project = models.ForeignKey(Project, on_delete=models.PROTECT, related_name="quotes")
@@ -112,6 +115,9 @@ class Quote(models.Model):
                 name="one_accepted_quote_per_project",
             ),
         ]
+
+    def __str__(self):
+        return f"Quote {self.pk} on project {self.project_id} ({self.status})"
 
     @property
     def price_per_watt(self):

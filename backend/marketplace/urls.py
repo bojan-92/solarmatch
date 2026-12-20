@@ -1,13 +1,13 @@
 from django.urls import path
 
 from .views import (
+    AcceptQuoteView,
+    InstallerQuoteDetailView,
     InstallerQuoteListView,
     ProjectDetailView,
     ProjectListCreateView,
     ProjectQuotesView,
-    InstallerQuoteDetailView,
     WithdrawQuoteView,
-    AcceptQuoteView,
 )
 
 urlpatterns = [

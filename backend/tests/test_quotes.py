@@ -35,7 +35,7 @@ def test_installer_submits_quote_with_price_per_watt_from_backend(project, insta
     ],
 )
 def test_nonsense_quote_values_are_refused_with_clear_error(
-        project, installer, login_as, field, value
+    project, installer, login_as, field, value
 ):
     response = login_as(installer).post(
         f"/api/projects/{project.id}/quotes", {**NEW_QUOTE, field: value}, format="json"
@@ -66,27 +66,38 @@ def test_closed_project_takes_no_new_quotes(project, installer, login_as):
         ("warranty", ["a", "c", "b"]),
     ],
 )
-def test_homeowner_compares_quotes_sorted(
-        project, installer, make_quote, login_as, sort, expected
-):
+def test_homeowner_compares_quotes_sorted(project, installer, make_quote, login_as, sort, expected):
     quotes = {
-        "a": make_quote(project, installer, total_price=Decimal("21000.00"),
-                        system_size_kw=Decimal("7.50"), warranty_years=30),
-        "b": make_quote(project, installer, total_price=Decimal("18000.00"),
-                        system_size_kw=Decimal("6.00"), warranty_years=10),
-        "c": make_quote(project, installer, total_price=Decimal("24000.00"),
-                        system_size_kw=Decimal("10.00"), warranty_years=25),
+        "a": make_quote(
+            project,
+            installer,
+            total_price=Decimal("21000.00"),
+            system_size_kw=Decimal("7.50"),
+            warranty_years=30,
+        ),
+        "b": make_quote(
+            project,
+            installer,
+            total_price=Decimal("18000.00"),
+            system_size_kw=Decimal("6.00"),
+            warranty_years=10,
+        ),
+        "c": make_quote(
+            project,
+            installer,
+            total_price=Decimal("24000.00"),
+            system_size_kw=Decimal("10.00"),
+            warranty_years=25,
+        ),
     }
 
-    response = login_as(project.homeowner).get(
-        f"/api/projects/{project.id}/quotes", {"sort": sort}
-    )
+    response = login_as(project.homeowner).get(f"/api/projects/{project.id}/quotes", {"sort": sort})
 
     assert [q["id"] for q in response.data] == [quotes[name].id for name in expected]
 
 
 def test_quotes_are_visible_only_to_their_owners(
-        project, installer, make_user, make_quote, login_as
+    project, installer, make_user, make_quote, login_as
 ):
     make_quote(project, installer)
     other_installer = make_user("lee@brightsun.com", Role.INSTALLER, company_name="Bright Sun")
@@ -97,7 +108,7 @@ def test_quotes_are_visible_only_to_their_owners(
 
 
 def test_installer_edits_pending_quote_and_version_goes_up(
-        project, installer, make_quote, login_as
+    project, installer, make_quote, login_as
 ):
     quote = make_quote(project, installer)
 
@@ -133,7 +144,7 @@ def test_edit_based_on_stale_version_is_refused(project, installer, make_quote, 
     "status", [QuoteStatus.ACCEPTED, QuoteStatus.DECLINED, QuoteStatus.WITHDRAWN]
 )
 def test_only_pending_quotes_can_be_edited_or_withdrawn(
-        project, installer, make_quote, login_as, status
+    project, installer, make_quote, login_as, status
 ):
     quote = make_quote(project, installer, status=status)
     client = login_as(installer)
@@ -148,7 +159,7 @@ def test_only_pending_quotes_can_be_edited_or_withdrawn(
 
 
 def test_installer_cannot_change_another_installers_quote(
-        project, installer, make_user, make_quote, login_as
+    project, installer, make_user, make_quote, login_as
 ):
     quote = make_quote(project, installer)
     rival = login_as(make_user("lee@brightsun.com", Role.INSTALLER, company_name="Bright Sun"))
@@ -168,7 +179,7 @@ def test_installer_cannot_change_another_installers_quote(
 
 
 def test_withdrawn_quote_disappears_from_homeowner_comparison(
-        project, installer, make_quote, login_as
+    project, installer, make_quote, login_as
 ):
     kept = make_quote(project, installer)
     withdrawn = make_quote(project, installer)

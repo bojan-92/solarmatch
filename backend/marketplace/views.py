@@ -1,6 +1,6 @@
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,12 +12,14 @@ from . import services
 from .models import Project, ProjectStatus, Quote, QuoteStatus
 from .pagination import StandardPagination
 from .serializers import (
+    AcceptQuoteSerializer,
     HomeownerQuoteSerializer,
     InstallerProjectSerializer,
+    InstallerProjectWithAddressSerializer,
     InstallerQuoteSerializer,
     ProjectSerializer,
+    QuoteUpdateSerializer,
     QuoteWriteSerializer,
-    InstallerProjectWithAddressSerializer, QuoteUpdateSerializer, AcceptQuoteSerializer,
 )
 from .us_states import USState
 
@@ -35,6 +37,7 @@ class ProjectListCreateView(APIView):
         return super().get_permissions()
 
     def get(self, request):
+        serializer_class: type[serializers.ModelSerializer]
         if request.user.role == Role.HOMEOWNER:
             projects = Project.objects.filter(homeowner=request.user)
             serializer_class = ProjectSerializer

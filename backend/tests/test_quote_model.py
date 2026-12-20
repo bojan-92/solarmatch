@@ -1,9 +1,9 @@
 from decimal import Decimal
 
 import pytest
+from django.db import IntegrityError
 
 from marketplace.models import Quote
-from django.db import IntegrityError
 
 VALID_QUOTE = {
     "system_size_kw": Decimal("7.50"),
@@ -38,6 +38,4 @@ def test_price_per_watt(total_price, system_size_kw, expected):
 )
 def test_database_refuses_nonsense_quote_values(project, installer, field, value):
     with pytest.raises(IntegrityError, match="quote_values_positive"):
-        Quote.objects.create(
-            project=project, installer=installer, **{**VALID_QUOTE, field: value}
-        )
+        Quote.objects.create(project=project, installer=installer, **{**VALID_QUOTE, field: value})

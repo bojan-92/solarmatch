@@ -56,7 +56,9 @@ def test_street_address_is_shown_only_to_the_winning_installer(
     project.save()
 
     assert login_as(installer).get(f"/api/projects/{project.id}").data["street_address"] == street
-    assert street not in login_as(loser_installer).get(f"/api/projects/{project.id}").content.decode()
+    assert (
+        street not in login_as(loser_installer).get(f"/api/projects/{project.id}").content.decode()
+    )
 
 
 def test_installer_browses_only_open_projects_in_chosen_state(installer, make_project, login_as):
@@ -67,6 +69,7 @@ def test_installer_browses_only_open_projects_in_chosen_state(installer, make_pr
     response = login_as(installer).get("/api/projects", {"state": "CA"})
 
     assert [p["id"] for p in response.data["results"]] == [open_in_ca.id]
+
 
 def test_project_list_is_paginated_newest_first(installer, make_project, login_as):
     newest_first = [make_project().id for _ in range(3)][::-1]
