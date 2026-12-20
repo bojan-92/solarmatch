@@ -40,7 +40,7 @@ def test_homeowner_sees_only_own_projects(project, make_user, login_as):
 
 
 def test_street_address_is_shown_only_to_the_winning_installer(
-    project, installer, make_user, make_quote, login_as
+        project, installer, make_user, make_quote, login_as
 ):
     street = project.street_address
     loser_installer = make_user("john@sunny.com", Role.INSTALLER, company_name="Sunny Day")
@@ -57,7 +57,7 @@ def test_street_address_is_shown_only_to_the_winning_installer(
 
     assert login_as(installer).get(f"/api/projects/{project.id}").data["street_address"] == street
     assert (
-        street not in login_as(loser_installer).get(f"/api/projects/{project.id}").content.decode()
+            street not in login_as(loser_installer).get(f"/api/projects/{project.id}").content.decode()
     )
 
 
@@ -81,3 +81,10 @@ def test_project_list_is_paginated_newest_first(installer, make_project, login_a
     assert first["count"] == 3
     assert [p["id"] for p in first["results"] + second["results"]] == newest_first
     assert second["next"] is None
+
+
+def test_choices_list_states_and_roof_types(homeowner, login_as):
+    data = login_as(homeowner).get("/api/choices").data
+
+    assert {"value": "CA", "label": "California"} in data["states"]
+    assert [r["value"] for r in data["roof_types"]] == ["asphalt_shingle", "metal", "tile", "flat"]

@@ -30,7 +30,7 @@ async function submit() {
 </script>
 
 <template>
-  <article class="auth">
+  <article class="form-card">
     <form @submit.prevent="submit">
       <h1>Log in</h1>
       <label>

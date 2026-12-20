@@ -66,3 +66,22 @@ export interface HomeownerQuote extends Quote {
 export interface InstallerQuote extends Quote {
   project: Project
 }
+
+export interface Choice {
+  value: string
+  label: string
+}
+
+export interface Choices {
+  states: Choice[]
+  roof_types: Choice[]
+}
+
+export interface ProjectInput {
+  street_address: string
+  zip_code: string
+  state: string
+  monthly_bill: string
+  roof_type: string
+  note: string
+}

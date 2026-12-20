@@ -9,7 +9,7 @@ from accounts.models import Role
 from accounts.permissions import IsHomeowner, IsInstaller
 
 from . import services
-from .models import Project, ProjectStatus, Quote, QuoteStatus
+from .models import Project, ProjectStatus, Quote, QuoteStatus, RoofType
 from .pagination import StandardPagination
 from .serializers import (
     AcceptQuoteSerializer,
@@ -164,3 +164,13 @@ class AcceptQuoteView(APIView):
             expected_version=serializer.validated_data["version"],
         )
         return Response(HomeownerQuoteSerializer(quote).data)
+
+
+class ChoicesView(APIView):
+    def get(self, request):
+        return Response(
+            {
+                "states": [{"value": v, "label": label} for v, label in USState.choices],
+                "roof_types": [{"value": v, "label": label} for v, label in RoofType.choices],
+            }
+        )

@@ -32,6 +32,16 @@ const router = createRouter({
       meta: { role: 'homeowner' },
     },
     {
+      path: '/projects/new',
+      component: () => import('@/views/homeowner/NewProjectView.vue'),
+      meta: { role: 'homeowner' },
+    },
+    {
+      path: '/projects/:id',
+      component: () => import('@/views/homeowner/ProjectQuotesView.vue'),
+      meta: { role: 'homeowner' },
+    },
+    {
       path: '/browse',
       component: () => import('@/views/installer/BrowseProjectsView.vue'),
       meta: { role: 'installer' },
