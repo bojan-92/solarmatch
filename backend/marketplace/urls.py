@@ -7,6 +7,7 @@ from .views import (
     ProjectQuotesView,
     InstallerQuoteDetailView,
     WithdrawQuoteView,
+    AcceptQuoteView,
 )
 
 urlpatterns = [
@@ -16,4 +17,5 @@ urlpatterns = [
     path("quotes", InstallerQuoteListView.as_view()),
     path("quotes/<int:pk>", InstallerQuoteDetailView.as_view()),
     path("quotes/<int:pk>/withdraw", WithdrawQuoteView.as_view()),
+    path("quotes/<int:pk>/accept", AcceptQuoteView.as_view()),
 ]

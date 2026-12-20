@@ -17,7 +17,7 @@ from .serializers import (
     InstallerQuoteSerializer,
     ProjectSerializer,
     QuoteWriteSerializer,
-    InstallerProjectWithAddressSerializer, QuoteUpdateSerializer,
+    InstallerProjectWithAddressSerializer, QuoteUpdateSerializer, AcceptQuoteSerializer,
 )
 from .us_states import USState
 
@@ -147,3 +147,17 @@ class WithdrawQuoteView(APIView):
     def post(self, request, pk):
         quote = services.withdraw_quote(quote_id=pk, installer=request.user)
         return Response(InstallerQuoteSerializer(quote).data)
+
+
+class AcceptQuoteView(APIView):
+    permission_classes = [IsHomeowner]
+
+    def post(self, request, pk):
+        serializer = AcceptQuoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        quote = services.accept_quote(
+            quote_id=pk,
+            homeowner=request.user,
+            expected_version=serializer.validated_data["version"],
+        )
+        return Response(HomeownerQuoteSerializer(quote).data)

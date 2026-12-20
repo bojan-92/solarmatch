@@ -72,3 +72,7 @@ class QuoteUpdateSerializer(QuoteWriteSerializer):
 
     class Meta(QuoteWriteSerializer.Meta):
         fields = [*QUOTE_FIELDS, "version"]
+
+
+class AcceptQuoteSerializer(serializers.Serializer):
+    version = serializers.IntegerField(min_value=1)
