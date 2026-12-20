@@ -9,6 +9,7 @@ pytestmark = pytest.mark.django_db
 HOMEOWNER = {
     "email": "john.beam@example.com",
     "password": "SunnyRoof42!",
+    "password_confirm": "SunnyRoof42!",
     "first_name": "John",
     "last_name": "Beam",
     "role": "homeowner",
@@ -94,4 +95,14 @@ def test_register_rejects_too_short_password():
 
     assert response.status_code == 400
     assert [error.code for error in response.data["password"]] == ["password_too_short"]
+    assert User.objects.count() == 0
+
+
+def test_register_rejects_mismatched_password_confirmation():
+    response = APIClient().post(
+        "/api/auth/register", {**HOMEOWNER, "password_confirm": "SunnyRoof42?"}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert "password_confirm" in response.data
     assert User.objects.count() == 0

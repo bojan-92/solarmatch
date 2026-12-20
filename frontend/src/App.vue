@@ -13,16 +13,22 @@ async function logout() {
 </script>
 
 <template>
-  <header>
-    <strong>SolarMatch</strong>
-    <nav v-if="auth.user">
-      <RouterLink v-if="auth.user.role === 'homeowner'" to="/projects">My projects</RouterLink>
-      <RouterLink v-else to="/browse">Open projects</RouterLink>
-      <span>{{ auth.user.email }}</span>
-      <button @click="logout">Log out</button>
+  <header class="container">
+    <nav>
+      <ul>
+        <li><strong>SolarMatch</strong></li>
+      </ul>
+      <ul v-if="auth.user">
+        <li v-if="auth.user.role === 'homeowner'">
+          <RouterLink to="/projects">My projects</RouterLink>
+        </li>
+        <li v-else><RouterLink to="/browse">Open projects</RouterLink></li>
+        <li>{{ auth.user.email }}</li>
+        <li><button class="secondary outline" @click="logout">Log out</button></li>
+      </ul>
     </nav>
   </header>
-  <main>
+  <main class="container">
     <RouterView />
   </main>
 </template>

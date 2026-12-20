@@ -11,9 +11,11 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
     class Meta:
         model = User
-        fields = ["email", "password", "first_name", "last_name", "company_name", "role"]
+        fields = ["email", "password", "password_confirm", "first_name", "last_name", "company_name", "role"]
         extra_kwargs = {
             "email": {"validators": []},
             "password": {"write_only": True, "trim_whitespace": False},
@@ -30,6 +32,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        password_confirm = attrs.pop("password_confirm")
+        if attrs["password"] != password_confirm:
+            raise serializers.ValidationError({"password_confirm": "Passwords do not match."})
         is_installer = attrs["role"] == Role.INSTALLER
         company_name = attrs.get("company_name", "")
         if is_installer and not company_name:

@@ -30,18 +30,20 @@ async function submit() {
 </script>
 
 <template>
-  <form @submit.prevent="submit">
-    <h1>Log in</h1>
-    <label>
-      Email
-      <input v-model="email" type="email" autocomplete="email" required />
-    </label>
-    <label>
-      Password
-      <input v-model="password" type="password" autocomplete="current-password" required />
-    </label>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button :disabled="submitting">Log in</button>
-    <p>No account? <RouterLink to="/register">Register</RouterLink></p>
-  </form>
+  <article class="auth">
+    <form @submit.prevent="submit">
+      <h1>Log in</h1>
+      <label>
+        Email
+        <input v-model="email" type="email" autocomplete="email" required />
+      </label>
+      <label>
+        Password
+        <input v-model="password" type="password" autocomplete="current-password" required />
+      </label>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <button :disabled="submitting">Log in</button>
+      <p>No account? <RouterLink to="/register">Register</RouterLink></p>
+    </form>
+  </article>
 </template>
