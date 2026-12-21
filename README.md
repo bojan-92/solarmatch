@@ -9,7 +9,7 @@ and the homeowner compares them side by side and accepts one.
 
 ## Run
 
-    git clone <repository-url> solarmatch
+    git clone git@github.com:bojan-92/solarmatch.git
     cd solarmatch
     docker compose up --build
 
