@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-solarmatch}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solarmatch}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,6 +20,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:-insecure-dev-key-do-not-use-in-production}
       DEBUG: ${DEBUG:-True}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Inside Docker the database is the "db" service, not localhost.
       DATABASE_URL: postgres://${POSTGRES_USER:-solarmatch}:${POSTGRES_PASSWORD:-solarmatch}@db:5432/${POSTGRES_DB:-solarmatch}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
     ports:
@@ -28,6 +29,23 @@ services:
       - ./backend:/app
     depends_on:
       db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/auth/me')"]
+      interval: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      backend:
         condition: service_healthy
 
 volumes:
