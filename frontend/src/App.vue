@@ -22,7 +22,10 @@ async function logout() {
         <li v-if="auth.user.role === 'homeowner'">
           <RouterLink to="/projects">My projects</RouterLink>
         </li>
-        <li v-else><RouterLink to="/browse">Open projects</RouterLink></li>
+        <template v-else>
+          <li><RouterLink to="/browse">Open projects</RouterLink></li>
+          <li><RouterLink to="/quotes">My quotes</RouterLink></li>
+        </template>
         <li>{{ auth.user.email }}</li>
         <li><button class="secondary outline" @click="logout">Log out</button></li>
       </ul>

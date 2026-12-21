@@ -46,6 +46,21 @@ const router = createRouter({
       component: () => import('@/views/installer/BrowseProjectsView.vue'),
       meta: { role: 'installer' },
     },
+    {
+      path: '/browse/:id',
+      component: () => import('@/views/installer/InstallerProjectView.vue'),
+      meta: { role: 'installer' },
+    },
+    {
+      path: '/quotes',
+      component: () => import('@/views/installer/MyQuotesView.vue'),
+      meta: { role: 'installer' },
+    },
+    {
+      path: '/quotes/:id/edit',
+      component: () => import('@/views/installer/EditQuoteView.vue'),
+      meta: { role: 'installer' },
+    },
   ],
 })
 

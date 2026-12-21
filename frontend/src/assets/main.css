@@ -28,6 +28,6 @@
 .badge.accepted {
   background: #16a34a;
 }
-.success {
-  color: var(--pico-ins-color);
+.badge.declined {
+  background: #dc2626; 
 }

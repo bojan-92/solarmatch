@@ -85,3 +85,12 @@ export interface ProjectInput {
   roof_type: string
   note: string
 }
+
+export type QuoteFormValues = Omit<
+  QuoteFields,
+  'panel_count' | 'warranty_years' | 'annual_production_kwh'
+> & {
+  panel_count: number | ''
+  warranty_years: number | ''
+  annual_production_kwh: number | ''
+}
