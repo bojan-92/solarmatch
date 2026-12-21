@@ -13,9 +13,18 @@ class UserSerializer(serializers.ModelSerializer):
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False)
     password_confirm = serializers.CharField(write_only=True, trim_whitespace=False)
+
     class Meta:
         model = User
-        fields = ["email", "password", "password_confirm", "first_name", "last_name", "company_name", "role"]
+        fields = [
+            "email",
+            "password",
+            "password_confirm",
+            "first_name",
+            "last_name",
+            "company_name",
+            "role",
+        ]
         extra_kwargs = {
             "email": {"validators": []},
             "password": {"write_only": True, "trim_whitespace": False},
