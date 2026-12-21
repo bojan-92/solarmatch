@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.contrib.auth import password_validation
 from rest_framework import serializers
 
@@ -25,10 +27,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             "company_name",
             "role",
         ]
-        extra_kwargs = {
-            "email": {"validators": []},
-            "password": {"write_only": True, "trim_whitespace": False},
-        }
+        extra_kwargs: dict[str, dict[str, Any]] = {"email": {"validators": []}}
 
     def validate_email(self, value):
         email = value.lower()

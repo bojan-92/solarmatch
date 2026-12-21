@@ -1,0 +1,375 @@
+{
+  "info": {
+    "name": "SolarMatch API",
+    "description": "All SolarMatch endpoints.\n\nLogin uses a Django session cookie, which Postman keeps in its cookie jar. The collection scripts copy the csrftoken cookie into the X-CSRFToken header automatically, and capture projectId, quoteId and quoteVersion from responses.\n\nOne cookie jar means one logged-in user at a time: run a Login request to switch roles.\n\nSuggested flow (after `docker compose exec backend python manage.py seed`):\n1. Auth / Me (gets the CSRF cookie)\n2. Auth / Login as demo homeowner, then Homeowner / Create project\n3. Auth / Login as demo installer, then Installer / Browse open projects (CA), then Installer / Submit quote\n4. Auth / Login as demo homeowner, then Homeowner / Compare quotes, then Homeowner / Accept quote\n5. Auth / Login as demo installer, then Installer / My quotes (the accepted quote now shows the street address)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "csrfToken",
+      "value": ""
+    },
+    {
+      "key": "projectId",
+      "value": ""
+    },
+    {
+      "key": "quoteId",
+      "value": ""
+    },
+    {
+      "key": "quoteVersion",
+      "value": "1"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const token = pm.collectionVariables.get(\"csrfToken\");",
+          "if (token) {",
+          "    pm.request.headers.upsert({ key: \"X-CSRFToken\", value: token });",
+          "}",
+          "if (pm.request.body && pm.request.body.mode === \"raw\") {",
+          "    pm.request.headers.upsert({ key: \"Content-Type\", value: \"application/json\" });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Django rotates the CSRF token on login, so keep the latest one.",
+          "const token = pm.cookies.get(\"csrftoken\");",
+          "if (token) {",
+          "    pm.collectionVariables.set(\"csrfToken\", token);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Me (run first: gets the CSRF cookie)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Login as demo homeowner",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"homeowner@example.com\",\n  \"password\": \"SolarMatch-Demo-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login as demo installer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"installer@example.com\",\n  \"password\": \"SolarMatch-Demo-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register homeowner",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"homeowner+{{$timestamp}}@example.com\",\n  \"password\": \"SunnyRoof42!\",\n  \"password_confirm\": \"SunnyRoof42!\",\n  \"first_name\": \"Nina\",\n  \"last_name\": \"Novak\",\n  \"role\": \"homeowner\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register installer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"installer+{{$timestamp}}@example.com\",\n  \"password\": \"SunnyRoof42!\",\n  \"password_confirm\": \"SunnyRoof42!\",\n  \"first_name\": \"Omar\",\n  \"last_name\": \"Diaz\",\n  \"company_name\": \"Desert Sun Installs\",\n  \"role\": \"installer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Homeowner",
+      "item": [
+        {
+          "name": "Create project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"projectId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/projects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"street_address\": \"31 Maple Drive\",\n  \"zip_code\": \"94110\",\n  \"state\": \"CA\",\n  \"monthly_bill\": \"165.40\",\n  \"roof_type\": \"asphalt_shingle\",\n  \"note\": \"Two-story house, roof replaced in 2021.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List my projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects?page=1&page_size=20"
+          }
+        },
+        {
+          "name": "Get project",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Compare quotes by total price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const pending = pm.response.json().find(q => q.status === \"pending\");",
+                  "    if (pending) {",
+                  "        pm.collectionVariables.set(\"quoteId\", pending.id);",
+                  "        pm.collectionVariables.set(\"quoteVersion\", pending.version);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects/{{projectId}}/quotes?sort=total_price"
+          }
+        },
+        {
+          "name": "Compare quotes by price per watt",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects/{{projectId}}/quotes?sort=price_per_watt"
+          }
+        },
+        {
+          "name": "Compare quotes by warranty",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects/{{projectId}}/quotes?sort=warranty"
+          }
+        },
+        {
+          "name": "Accept quote",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/quotes/{{quoteId}}/accept",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{quoteVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Installer",
+      "item": [
+        {
+          "name": "Browse open projects (CA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const first = pm.response.json().results[0];",
+                  "    if (first) {",
+                  "        pm.collectionVariables.set(\"projectId\", first.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects?state=CA"
+          }
+        },
+        {
+          "name": "Get project",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Submit quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const quote = pm.response.json();",
+                  "    pm.collectionVariables.set(\"quoteId\", quote.id);",
+                  "    pm.collectionVariables.set(\"quoteVersion\", quote.version);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/projects/{{projectId}}/quotes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"system_size_kw\": \"7.50\",\n  \"total_price\": \"21000.00\",\n  \"panel_manufacturer\": \"REC\",\n  \"panel_count\": 19,\n  \"warranty_years\": 25,\n  \"annual_production_kwh\": 10500,\n  \"message\": \"Installation within three weeks of signing.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My quotes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/quotes?page=1&page_size=20"
+          }
+        },
+        {
+          "name": "Get my quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"quoteVersion\", pm.response.json().version);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/quotes/{{quoteId}}"
+          }
+        },
+        {
+          "name": "Edit quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"quoteVersion\", pm.response.json().version);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/quotes/{{quoteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"system_size_kw\": \"7.50\",\n  \"total_price\": \"19500.00\",\n  \"panel_manufacturer\": \"REC\",\n  \"panel_count\": 19,\n  \"warranty_years\": 25,\n  \"annual_production_kwh\": 10500,\n  \"message\": \"Lower price if signed this month.\",\n  \"version\": {{quoteVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Withdraw quote",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/quotes/{{quoteId}}/withdraw"
+          }
+        }
+      ]
+    }
+  ]
+}
