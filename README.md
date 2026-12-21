@@ -9,7 +9,7 @@ and the homeowner compares them side by side and accepts one.
 
 ## Run
 
-    git clone git@github.com:bojan-92/solarmatch.git
+    git clone https://github.com/bojan-92/solarmatch.git
     cd solarmatch
     docker compose up --build
 
@@ -225,9 +225,13 @@ password confirmation is also checked in the browser for instant feedback.
 - In "My quotes", a declined alternative of the winning installer does not show the
   address, while the project page does. Both are safe; the list could explain it better.
 
+## Time spent
+
+About 7-8 hours over 5 days.
+
 ## AI assistants
 
-I used Claude as a pair programmer: to plan the work, Django, DRF and Vue
+I used Claude as a pair programmer: to plan the work, explain Django, DRF and Vue
 concepts I had not used before, and draft code and tests. I ran, read and changed every
 piece myself, checked that each test fails when the rule it covers is broken, and made
 the design decisions above.
