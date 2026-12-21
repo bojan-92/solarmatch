@@ -2,10 +2,9 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
 
 export default defineConfig({
-  plugins: [vue(), vueDevTools()],
+  plugins: [vue()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -13,11 +12,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api':{
+      '/api': {
         target: process.env.API_PROXY_TARGET ?? 'http://localhost:8000',
         changeOrigin: false,
-      }
-
+      },
     },
   },
 })
